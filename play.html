@@ -31,6 +31,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 #txt{padding:10px 14px 12px}#who{font-size:18px;color:var(--or)}
 #say{margin:4px 0 10px;min-height:48px}
 #opt{display:grid;gap:8px}#opt button{text-align:left;padding:6px 14px;line-height:1.25}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}#hype{position:fixed;left:0;top:0;height:6px;width:0;background:linear-gradient(90deg,#3ecf8e,#f7c948);z-index:21;transition:width .25s;pointer-events:none}.viral #hype{animation:vf .3s steps(2) infinite}@keyframes vf{50%{opacity:.35}}
 #title,#end,#pit,#pau,#ui{position:fixed;inset:0;display:grid;place-items:center;padding:12px 12px 50px;overflow:auto}
 #ui{background:rgba(29,16,20,.45);z-index:9}#ui input:not([type=radio]):not([type=checkbox]),#ui select,#ui textarea{font:inherit;width:100%;padding:10px;margin:6px 0;border:3px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}#ui button{margin:6px 0;width:100%}#title>div,#end>div,#pit>div,#pau>div,#ui>form{padding:16px;width:min(460px,100%)}
 #title{place-items:end center}
@@ -85,6 +86,48 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0}dd{mar
 <div id="pau" hidden><div class="p"><h2>Paused</h2><dl><dt>Move</dt><dd>Drag, or arrow keys</dd><dt>Zoom</dt><dd>Pinch, scroll, or + and -</dd><dt>Ship it</dt><dd>The red button, or space</dd><dt>Run</dt><dd>The Run button, or hold Shift</dd><dt>Map</dt><dd>Tap it to make it bigger</dd><dt>Phone</dt><dd>Post to get users</dd><dt>Laptop</dt><dd>Out: more users, more thieves</dd><dt>Bag</dt><dd>Eat a saved snack</dd><dt>Battery</dt><dd>Use a charger</dd><dt>Skip a ride</dt><dd>Tap the screen</dd><dt>Pause</dt><dd>P</dd></dl><div class="row"><button id="res">Keep playing</button><button id="snd" style="background:#fff;color:var(--ink)">Sound: on</button><button id="men" style="background:#fff;color:var(--ink)">Main menu</button></div></div></div>
 <div id="pit" hidden><div class="p"><h2 id="ph"></h2><p id="pp"></p><div id="trk"><div id="zone"></div><div id="ndl"></div></div><button id="now" class="w">Say it now</button></div></div>
 <div id="end" hidden><div class="p"><h2 id="eh"></h2><p class="b big" id="es" style="color:var(--or)"></p><p id="ep"></p><dl id="el"></dl><div id="lead" hidden><form id="save"><input id="ini" maxlength="3" aria-label="Your initials" placeholder="AAA" autocomplete="off"><button id="sv">Save score</button></form><ol id="top"></ol></div><button id="again" class="w">Play again</button></div></div>
+<canvas id="fx"></canvas><div id="hype"></div>
+<script>
+{
+const cv=document.getElementById('fx'),g=cv.getContext('2d'),bar=document.getElementById('hype');
+let W=0,H=0,P=[],T=[],last=0,raf=0,prev=null,lastV=null,hype=0,viral=0,gained=0,endSeen=false;
+const COL=['#3ecf8e','#f7c948','#ff6b5e','#ffffff','#5ad1ff','#ff7ac8'],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};addEventListener('resize',size);size();
+const money=n=>'$'+(n>=1e6?(n/1e6).toFixed(1)+'M':Math.round(n).toLocaleString('en-US'));
+const kick=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}};
+const burst=(x,y,n,pow=1)=>{if(calm||P.length>700)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(2+Math.random()*7)*pow;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4*pow,r:3+Math.random()*5,c:COL[(i+(Math.random()*6|0))%6],t:0,l:1.1+Math.random()*1.3,s:Math.random()*6})}kick()};
+const rain=n=>{if(calm||P.length>700)return;for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:-10-Math.random()*H*.3,vx:Math.random()*2-1,vy:2+Math.random()*4,r:3+Math.random()*5,c:COL[i%6],t:0,l:3.2,s:Math.random()*6});kick()};
+const rocket=()=>burst(W*(.15+Math.random()*.7),H*(.14+Math.random()*.34),70,1.3);
+const show=(n,gap=280)=>{for(let i=0;i<n;i++)setTimeout(rocket,i*gap)};
+const pop=(t,c,big)=>{T.push({t,c,big,x:big?W/2:W*(.32+Math.random()*.36),y:H*(big?.3+.1*T.filter(q=>q.big).length:.52+Math.random()*.08),a:0});if(T.length>8)T.shift();kick()};
+const jolt=()=>{if(calm)return;const c=document.getElementById('c');if(c&&c.animate)c.animate([{transform:'translate(0,0)'},{transform:'translate(-8px,5px)'},{transform:'translate(7px,-6px)'},{transform:'translate(-4px,3px)'},{transform:'translate(0,0)'}],{duration:340})};
+function frame(now){const dt=Math.min(.05,(now-last)/1000||.016);last=now;g.clearRect(0,0,W,H);
+  for(const p of P){p.t+=dt;p.vy+=14*dt;p.x+=p.vx*60*dt;p.y+=p.vy*60*dt;p.s+=dt*8;g.globalAlpha=Math.max(0,1-p.t/p.l);g.fillStyle=p.c;g.save();g.translate(p.x,p.y);g.rotate(p.s);g.fillRect(-p.r,-p.r/2,p.r*2,p.r);g.restore()}
+  P=P.filter(p=>p.t<p.l&&p.y<H+20);
+  for(const q of T){q.a+=dt;q.y-=42*dt;const k=Math.min(1,q.a*6);g.globalAlpha=Math.max(0,1-q.a/(q.big?2.4:1.5));g.font='400 '+Math.round((q.big?Math.min(58,W/9):24)*(.6+.4*k))+'px Bungee,Impact,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=q.big?9:6;g.strokeStyle='#1d1014';g.strokeText(q.t,q.x,q.y,W-24);g.fillStyle=q.c;g.fillText(q.t,q.x,q.y,W-24)}
+  T=T.filter(q=>q.a<(q.big?2.4:1.5));g.globalAlpha=1;
+  raf=(P.length||T.length)?requestAnimationFrame(frame):0}
+setInterval(()=>{const f=window.fw,hud=document.getElementById('hud'),end=document.getElementById('end');
+  if(end&&!end.hidden){if(!endSeen){endSeen=true;show(8,300);rain(140)}}else endSeen=false;
+  if(!f||!f.V||!hud||hud.hidden||f.paused){if(!f||!f.V||!hud||hud.hidden){prev=null;bar.style.width='0'}return}
+  const V=f.V;if(V!==lastV){lastV=V;prev=null;hype=0;viral=0;document.body.classList.remove('viral')}
+  if(viral>0){viral--;V.users+=3;gained+=3;if(viral%3===0)rain(26);if(viral%8===0)rocket();if(!viral){document.body.classList.remove('viral');pop('+'+gained+' users','#3ecf8e',1);hype=0}}
+  const now={u:V.users,c:V.cash,r:V.raised,e:V.en,s:(V.stk||[]).length,l:V.log.length};
+  if(prev&&!viral){const du=now.u-prev.u,dc=now.c-prev.c,dr=now.r-prev.r;
+    if(du>0){pop('+'+du+' users','#3ecf8e');hype+=Math.min(30,du/2);if(du>=20)burst(W/2,H*.5,34)}
+    if(dc>=20)pop('+'+money(dc),'#f7c948');
+    if(dc<=-50){pop('-'+money(-dc),'#ff6b5e');jolt()}
+    if(now.e-prev.e<=-7)jolt();
+    if(dr>0){pop('RAISED '+money(dr),'#f7c948',1);show(6);jolt();hype+=45}
+    if(now.s>prev.s){burst(W/2,H*.45,70,1.2);hype+=18}
+    for(let i=prev.l;i<now.l;i++){const e=V.log[i]||[];if(e[0]==='boat.dev'&&e[1]==='Launched'){pop('BOAT.DEV IS LIVE','#3ecf8e',1);show(16,300);rain(120);jolt();hype+=60}}
+    if(hype>=100){viral=40;gained=0;document.body.classList.add('viral');pop('YOU ARE GOING VIRAL','#ff7ac8',1);show(5,240);jolt()}}
+  if(!viral)hype=Math.max(0,hype-.25);
+  prev={u:V.users,c:V.cash,r:V.raised,e:V.en,s:now.s,l:now.l};
+  bar.style.width=(viral?100:Math.min(100,hype))+'%'},200);
+window.fwFx={burst,rocket,rain,pop,get n(){return P.length},get hype(){return hype},set hype(v){hype=v}};
+}
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
