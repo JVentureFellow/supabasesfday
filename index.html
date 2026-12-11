@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Founder Wars</title>
+<meta name="description" content="A 3D game about moving to San Francisco to start a company. Play it in your browser, free.">
+<meta property="og:title" content="Founder Wars"><meta property="og:description" content="Move to San Francisco with one laptop. Try to keep it.">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a launch-week page for a game
+   IDEA a Supabase Launch Week page, but the product is a bad decision in San Francisco
+   PICTURE a real shot from the game, the Golden Gate at dusk, lit green
+   COLOUR near-black ground, soft white ink, one green (#3ecf8e) for everything alive
+   TYPE Bungee for names, Barlow for words
+   LAYOUT picture full-bleed, title and Play bottom-left over the dark; same on a phone */
+:root{color-scheme:dark;--bg:#121212;--pan:#1c1c1c;--line:#2e2e2e;--ink:#ededed;--mut:#a3a3a3;--gr:#3ecf8e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:56px 56px}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(46px,9.5vw,112px);color:#fff}
+h2{font-size:clamp(27px,4.2vw,44px);margin-bottom:.5em;color:#fff}
+h2 em{font-style:normal;color:var(--gr)}
+h3{font-size:17px;margin-bottom:4px;color:#fff}
+p{margin:0 0 1em}
+a{color:var(--gr)}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px);position:relative}
+.in{max-width:1180px;margin:0 auto;position:relative}
+.lead{color:var(--mut);font-size:19px;max-width:44em}
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 19px Barlow,system-ui,sans-serif;text-decoration:none;padding:14px 26px;border-radius:8px;border:1px solid var(--gr);background:var(--gr);color:#06281a;transition:box-shadow .2s,transform .2s}
+.btn:hover{box-shadow:0 0 0 4px #3ecf8e33,0 0 36px #3ecf8e77;transform:translateY(-1px)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn.alt{background:#1c1c1c;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{border-color:var(--gr);box-shadow:0 0 24px #3ecf8e33}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:var(--gr);box-shadow:0 0 28px #3ecf8e22}
+.shot{border:1px solid var(--line);border-radius:10px;width:100%;object-fit:cover}
+.up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+
+.hero{position:relative;min-height:min(100svh,860px);display:grid;align-items:end;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:88% 60%;filter:saturate(.75) brightness(.8)}
+.hero>i{position:absolute;inset:0;background:radial-gradient(55% 45% at 78% 38%,#3ecf8e3d,transparent 70%),linear-gradient(180deg,#12121299 0%,#12121233 35%,#121212f2 78%,#121212 100%)}
+.hero>b{position:absolute;inset:auto -20% -30% -20%;height:70%;background:radial-gradient(50% 50% at 50% 50%,#3ecf8e2e,transparent 70%);animation:glow 9s ease-in-out infinite alternate}
+@keyframes glow{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.hero .in{width:100%;padding:120px max(5vw,16px) clamp(32px,6vw,64px)}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid #3ecf8e66;border-radius:999px;background:#12121299;color:var(--gr);font-weight:700;font-size:15px;margin-bottom:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gr);animation:pu 2s infinite}
+@keyframes pu{0%{box-shadow:0 0 0 0 #3ecf8eaa}70%{box-shadow:0 0 0 10px #3ecf8e00}100%{box-shadow:0 0 0 0 #3ecf8e00}}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){h1{background:linear-gradient(100deg,#fff 30%,#3ecf8e 50%,#fff 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}}
+@keyframes sh{from{background-position:110% 0}to{background-position:-110% 0}}
+.hero p{font-size:clamp(19px,2.4vw,26px);font-weight:700;max-width:21em;margin:.45em 0 1.1em;color:#fff}
+.hero small{display:block;margin-top:16px;font-size:15px;color:var(--mut)}
+.beam{height:1px;background:var(--line);position:relative;overflow:hidden}
+.beam::after{content:"";position:absolute;inset:0;width:30%;background:linear-gradient(90deg,transparent,var(--gr),transparent);animation:beam 4.5s linear infinite}
+@keyframes beam{from{transform:translateX(-100%)}to{transform:translateX(434%)}}
+.mq{overflow:hidden;background:#161616;border-bottom:1px solid var(--line)}
+.mq>div{display:flex;width:max-content;padding:13px 0;animation:mq 46s linear infinite}
+.mq span{white-space:nowrap;padding-right:26px;color:var(--mut);font-weight:700}
+.mq span::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gr);margin-left:26px;vertical-align:middle}
+@keyframes mq{to{transform:translateX(-50%)}}
+.used{padding:22px 0 0;background:#0f1f18;border-bottom:1px solid #3ecf8e33}
+.used p{margin:0 max(5vw,16px) 2px;color:var(--gr);font-weight:700;font-size:15px}
+.used .mq{background:none;border:0}
+.used .mq>div{animation-duration:34s;animation-direction:reverse;padding:8px 0 20px}
+.used .mq span{font:400 clamp(22px,3.4vw,34px) Bungee,Impact,sans-serif;color:#fff;padding-right:34px}
+.used .mq span::after{margin-left:34px;width:9px;height:9px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.who{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,36px);align-items:stretch}
+.who .shot{height:100%;min-height:260px}
+.five{display:grid;gap:10px}
+.five div{padding:12px 16px}
+.five p{margin:0;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+figure{margin:0}
+figure .shot{aspect-ratio:16/10}
+figcaption{font-weight:700;margin-top:8px;color:var(--mut)}
+
+.lw{background:linear-gradient(180deg,#0f1f18,#121212);border-block:1px solid #3ecf8e33}
+.packs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:26px}
+.pack{aspect-ratio:3/4;border-radius:12px;border:1px solid #3ecf8e77;background:linear-gradient(155deg,#1f4b3a 0%,#132a20 48%,#0f1f18 100%);padding:14px;display:grid;align-content:space-between;position:relative;overflow:hidden;animation:fl 5s ease-in-out infinite}
+.pack:nth-child(odd){rotate:-2deg}
+.pack:nth-child(even){rotate:2deg;animation-delay:-2.5s}
+.pack::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff26 50%,transparent 65%);background-size:250% 100%;animation:sh 5s linear infinite}
+.pack::after{content:"";position:absolute;left:0;right:0;top:34px;border-top:2px dashed #3ecf8e88}
+.pack small{color:var(--gr);font-weight:700;position:relative}
+.pack h3{font-size:clamp(14px,1.5vw,18px);position:relative;overflow-wrap:anywhere}
+@keyframes fl{50%{translate:0 -8px}}
+
+.ten{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,36px);align-items:start}
+ol{margin:0;padding:0;list-style:none;counter-reset:c}
+li{counter-increment:c;display:grid;grid-template-columns:2.2em minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--line);color:var(--mut)}
+li::before{content:counter(c);font:400 21px Bungee,Impact,sans-serif;color:var(--gr)}
+li b{color:#fff}
+.ten figure{position:sticky;top:16px}
+footer{color:var(--mut);font-size:15px;border-top:1px solid var(--line)}
+footer p{max-width:60em}
+@media(max-width:760px){.who,.ten{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}.who .shot{height:auto;aspect-ratio:16/10;min-height:0}.ten figure{position:static}.packs{display:flex;overflow-x:auto;padding:10px 4px 14px;scroll-snap-type:x mandatory}.pack{flex:0 0 44%;scroll-snap-align:start}.hero>img{object-position:86% 40%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+
+<header class="hero">
+<img src="shots/bridge.jpg" alt="The Golden Gate Bridge over the Presidio, as it looks in the game">
+<i></i><b></b>
+<div class="in">
+<div class="pill up"><span class="dot"></span>Made for Supabase Builder Day, San Francisco</div>
+<h1 class="up" style="animation-delay:.08s">Founder Wars</h1>
+<p class="up" style="animation-delay:.16s">Move to San Francisco with one laptop. Try to keep it.</p>
+<div class="row up" style="animation-delay:.24s"><a class="btn" href="play.html">Play now <span aria-hidden="true">&rarr;</span></a><a class="btn alt" href="#chapters">See the ten chapters</a></div>
+<small class="up" style="animation-delay:.32s">Free. Runs in your browser, on a phone or a laptop. About 6 MB.</small>
+</div>
+</header>
+<div class="beam"></div>
+<div class="mq" aria-hidden="true"><div>
+<span>Caltrain</span><span>South Park</span><span>The Tenderloin</span><span>Dolores Park</span><span>Ferry Building</span><span>Golden Gate Park</span><span>The Presidio</span><span>Stanford</span><span>Transamerica Pyramid</span><span>Sutro Tower</span><span>Oracle Park</span><span>Bay Bridge</span><span>Alcatraz</span><span>Painted Ladies</span>
+<span>Caltrain</span><span>South Park</span><span>The Tenderloin</span><span>Dolores Park</span><span>Ferry Building</span><span>Golden Gate Park</span><span>The Presidio</span><span>Stanford</span><span>Transamerica Pyramid</span><span>Sutro Tower</span><span>Oracle Park</span><span>Bay Bridge</span><span>Alcatraz</span><span>Painted Ladies</span>
+</div></div>
+
+<section class="used">
+<p>What we used</p><span class="sr">Supabase, Parallel, Codex, Claude, Wiz, boat.dev and Vercel</span>
+<div class="mq" aria-hidden="true"><div>
+<span>Supabase</span><span>Parallel</span><span>Codex</span><span>Claude</span><span>Wiz</span><span>boat.dev</span><span>Vercel</span><span>Supabase</span><span>Parallel</span><span>Codex</span><span>Claude</span><span>Wiz</span><span>boat.dev</span><span>Vercel</span>
+<span>Supabase</span><span>Parallel</span><span>Codex</span><span>Claude</span><span>Wiz</span><span>boat.dev</span><span>Vercel</span><span>Supabase</span><span>Parallel</span><span>Codex</span><span>Claude</span><span>Wiz</span><span>boat.dev</span><span>Vercel</span>
+</div></div>
+</section>
+
+<section class="band"><div class="in who">
+<img class="shot" src="shots/you.jpg" alt="Your founder standing in South Park">
+<div>
+<h2>Five ways to <em>arrive</em></h2>
+<div class="five">
+<div class="card"><h3>Stanford student</h3><p>Hard. People steal even your bad ideas. You need intros. Every win pays triple.</p></div>
+<div class="card"><h3>LatAm founder</h3><p>Your community feeds you, finds you a bed and gets you into the accelerator.</p></div>
+<div class="card"><h3>Dropout</h3><p>Easy start, $5,000 in the bank. Nobody to help. Burn out once and it's over.</p></div>
+<div class="card"><h3>Vibe coder</h3><p>Just explore. No clock and no way to lose.</p></div>
+<div class="card"><h3>Community builder</h3><p>You host the meetups. Little cash, but every crowd brings double the users and somebody always feeds you.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band lw"><div class="in">
+<h2>Tear open <em>Launch Week 16</em></h2>
+<p class="lead">The Builder Day chapter hides sticker packs around the city. Each one is a real Supabase launch from this week, and each gives you a boost. Friday's pack is still sealed.</p>
+<div class="packs">
+<div class="pack"><small>Monday</small><h3>Storage Versioning</h3></div>
+<div class="pack"><small>Tuesday</small><h3>Scoped MCP access</h3></div>
+<div class="pack"><small>Wednesday</small><h3>Database access for Trusted Partners</h3></div>
+<div class="pack"><small>Thursday</small><h3>CLI v3 and Connected Logs</h3></div>
+<div class="pack"><small>Friday</small><h3>Sealed</h3></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The real city, <em>block by block</em></h2>
+<p class="lead">Every building stands where it really is, at its real height, from San Francisco's public data. The ground is aerial photos from the US Geological Survey. Walk it, run it, or zoom out until you can see the whole thing.</p>
+<div class="three">
+<figure><img class="shot" src="shots/skyline.jpg" alt="Downtown San Francisco seen from the bay"><figcaption>Downtown from the bay</figcaption></figure>
+<figure><img class="shot" src="shots/ferry.jpg" alt="The Ferry Building and its clock tower"><figcaption>The Ferry Building, where you pitch your Series A</figcaption></figure>
+<figure><img class="shot" src="shots/southpark.jpg" alt="South Park from above"><figcaption>South Park, where ideas wait in line</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band" id="chapters"><div class="in ten">
+<div>
+<h2>Ten chapters, <em>one laptop</em></h2>
+<ol>
+<li><span><b>Arrive.</b> Step off Caltrain. Somebody on a scooter takes your bag. Chase them.</span></li>
+<li><span><b>Broke.</b> Work for exposure in South Park, or ask to be paid.</span></li>
+<li><span><b>Couch.</b> Kai has a couch at Founders, Inc. Find it before you fall asleep on a bench.</span></li>
+<li><span><b>Credits.</b> Your AI credits are draining. Find more.</span></li>
+<li><span><b>Users.</b> Sign people up in Dolores Park.</span></li>
+<li><span><b>Builder Day.</b> Tear open the sticker packs and go for the prizes.</span></li>
+<li><span><b>YC.</b> You get ten minutes. You spent two of them looking for parking.</span></li>
+<li><span><b>Seed.</b> Go see about your first check at Stanford.</span></li>
+<li><span><b>Series A.</b> Land three lines in front of an investor at the Ferry Building.</span></li>
+<li><span><b>Boss.</b> Take the ferry to the Golden Gate. Answer three questions. Dodge the term sheets.</span></li>
+</ol>
+</div>
+<figure><img class="shot" src="shots/boat.jpg" alt="The boat.dev ferry crossing the bay"><figcaption>The boat.dev ferry leaves for the final boss.</figcaption></figure>
+</div></section>
+
+<footer class="band"><div class="in">
+<div class="row" style="margin-bottom:22px"><a class="btn" href="play.html">Play Founder Wars <span aria-hidden="true">&rarr;</span></a></div>
+<p>This is parody and a fan project. Real names, made-up lines. It isn't affiliated with or endorsed by Supabase or anyone named in the game.</p>
+<p>Made for Supabase Builder Day in San Francisco, December 10, 2026. Map from San Francisco open data and USGS photos. Characters from dope-monorepo by dopedao (GPL-3.0). 3D by three.js.</p>
+</div></footer>
+</body></html>
