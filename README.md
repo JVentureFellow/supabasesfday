@@ -4,6 +4,8 @@ A 3D game about moving to San Francisco to start a company. Made for Supabase Bu
 
 **Play it:** https://stanford-site-kappa.vercel.app
 
+**New:** launch boat.dev from the Ferry Building in chapter 9. Ask Parallel who will ride it, run Wiz on the hull, hand out boarding passes.
+
 ## What is here
 
 - `index.html` is the landing page.

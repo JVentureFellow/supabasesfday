@@ -80,7 +80,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0}dd{mar
 <div id="title"><div class="p"><h1>Founder Wars</h1><p id="msg">Move to San Francisco with one laptop. Try to keep it. Who are you?</p>
 <div class="ty"><button data-ty="stan"><b>Stanford student</b>Hard. People steal even your bad ideas. You need intros. Every win pays triple.</button><button data-ty="lat"><b>LatAm founder</b>Your community feeds you, finds you a bed and gets you into the accelerator.</button><button data-ty="drop"><b>Dropout</b>Easy start, $5,000 in the bank. Nobody to help. Burn out once and it's over.</button><button data-ty="vibe"><b>Vibe coder</b>Just explore. No clock and no way to lose.</button><button data-ty="com"><b>Community builder</b>You host the meetups. Little cash, but every crowd brings double the users and somebody always feeds you.</button></div>
 <div class="pick"><button data-you="youF" aria-pressed="false"><canvas width="120" height="120"></canvas>Riley</button><button data-you="youM" aria-pressed="true"><canvas width="120" height="120"></canvas>Alex</button></div>
-<details><summary>Jump to a chapter</summary><div class="ch"><button data-ch="0">Arrive</button><button data-ch="1">Broke</button><button data-ch="2">Couch</button><button data-ch="3">Credits</button><button data-ch="4">Users</button><button data-ch="5">Builder Day</button><button data-ch="6">YC</button><button data-ch="7">Seed</button><button data-ch="8">Series A</button><button data-ch="9">Boss</button></div></details>
+<details><summary>Jump to a chapter</summary><div class="ch"><button data-ch="0">Arrive</button><button data-ch="1">Broke</button><button data-ch="2">Couch</button><button data-ch="3">Credits</button><button data-ch="4">Users</button><button data-ch="5">Builder Day</button><button data-ch="6">YC</button><button data-ch="7">Seed</button><button data-ch="8">Launch</button><button data-ch="9">Series A</button><button data-ch="10">Boss</button></div></details>
 <p class="sm">This is parody. Real names, made-up lines, and nobody here endorsed it. Map from San Francisco open data and USGS photos. Characters from dope-monorepo by dopedao (GPL-3.0).</p></div></div>
 <div id="pau" hidden><div class="p"><h2>Paused</h2><dl><dt>Move</dt><dd>Drag, or arrow keys</dd><dt>Zoom</dt><dd>Pinch, scroll, or + and -</dd><dt>Ship it</dt><dd>The red button, or space</dd><dt>Run</dt><dd>The Run button, or hold Shift</dd><dt>Map</dt><dd>Tap it to make it bigger</dd><dt>Phone</dt><dd>Post to get users</dd><dt>Laptop</dt><dd>Out: more users, more thieves</dd><dt>Bag</dt><dd>Eat a saved snack</dd><dt>Battery</dt><dd>Use a charger</dd><dt>Skip a ride</dt><dd>Tap the screen</dd><dt>Pause</dt><dd>P</dd></dl><div class="row"><button id="res">Keep playing</button><button id="snd" style="background:#fff;color:var(--ink)">Sound: on</button><button id="men" style="background:#fff;color:var(--ink)">Main menu</button></div></div></div>
 <div id="pit" hidden><div class="p"><h2 id="ph"></h2><p id="pp"></p><div id="trk"><div id="zone"></div><div id="ndl"></div></div><button id="now" class="w">Say it now</button></div></div>
@@ -562,8 +562,24 @@ async function steps(l){for(const[k,a,b,c,d,e]of l){
   cut()}
 {const okP=k=>P[k]?'':`no place called "${k}". Use one of: ${Object.keys(P).join(', ')}`,okW=k=>k==='you'||cast[k]?'':`no person called "${k}". Use one of: you, ${Object.keys(cast).join(', ')}`;
  const OK={go:s=>okP(s[1]),scene:s=>okP(s[1])||(s[2]?okW(s[2]):''),say:s=>okW(s[1]),ask:s=>okW(s[1])||(Array.isArray(s[3])&&s[3].length?'':'"ask" needs a list of choices'),collect:()=>'',chase:()=>'',signup:()=>'',pitch:s=>Array.isArray(s[1])&&s[1].length===4?'':'"pitch" needs four amounts',walk:()=>'',packs:()=>'',prizes:()=>'',boss:()=>'',end:()=>''};
+ const BOATDAY=[
+  ['go','ferry','Launch day. Meet Nia at the Ferry Building'],
+  ['scene','ferry','nia'],
+  ['say','nia','boat.dev launches today, right here. Ferries for founders. They asked us to help.'],
+  ['ask','nia','First question. Who is going to ride it?',[
+    ['Ask Parallel',{users:60,log:['Parallel','Found 60 riders']},'Parallel read the whole web while you opened one tab. Sixty people already want a boat.'],
+    ['Guess',{users:15,energy:-8,log:['Parallel','Skipped. You guessed']},'You guessed. Fifteen people. Three of them are seagulls.']]],
+  ['ask','nia','Second question. Is the boat safe?',[
+    ['Run Wiz on it',{trust:1,log:['Wiz','0 leaks']},'Wiz scanned the hull. Zero leaks. One open porthole. I closed it.'],
+    ['It floats, ship it',{energy:-10,log:['Wiz','Skipped. 1 leak']},'It floats. Mostly. Bring a bucket.']]],
+  ['collect',5,50,'Hand out five boarding passes','Boarding pass',{users:20,cash:40}],
+  ['scene','ferry','nia'],
+  ['say','nia','boat.dev is live. The first ferry leaves right after your pitch.'],
+  ['ask','nia','Write the launch post.',[
+    ['We are live. All aboard.',{log:['boat.dev','Launched']},'Posted. Forty likes. Thirty-eight are mine.']]]];
  if(CFG.chapters){CFG.chapters.forEach((h,i)=>{if(!Array.isArray(h.steps))throw Error(`chapter ${i+1} needs a list of steps`);h.steps.forEach((x,j)=>{const m=OK[x[0]]?OK[x[0]](x):CFG.steps?.[x[0]]?'':`no step called "${x[0]}". Use one of: ${Object.keys(OK).join(', ')}`;if(m)throw Error(`chapter ${i+1}, step ${j+1}: ${m}`)})});
   CH=CFG.chapters.map(h=>()=>steps(h.steps));const box=document.querySelector('.ch');box.replaceChildren(...CFG.chapters.map((h,i)=>{const b=document.createElement('button');b.dataset.ch=i;b.textContent=h.name||'Chapter '+(i+1);return b}))}
+ else CH.splice(8,0,()=>steps(BOATDAY));
  if(CFG.title){document.querySelector('#title h1').textContent=CFG.title;document.title=CFG.title}if(CFG.tagline)$('msg').textContent=CFG.tagline;if(CFG.badge)$('badge').querySelector('span').textContent=CFG.badge;
  for(const k in CFG.founders||{}){const b=document.querySelector('[data-ty='+k+']');if(b){b.replaceChildren();const t=document.createElement('b');t.textContent=CFG.founders[k][0];b.append(t,CFG.founders[k][1])}}}
 
