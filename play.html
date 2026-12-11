@@ -95,10 +95,12 @@ const usd=n=>{const a=Math.abs(n),s=n<0?'-$':'$';return s+(a>=1e6?(a/1e6).toFixe
 const NAME={nia:'Nia, your cofounder',pat:'Pivot Pat',toni:'Toni, investor',youM:'Alex',youF:'Riley',kai:'Kai, friend from UCSD',sam:'Sam, OpenAI (parody)',dario:'Dario, Anthropic (parody)',peter:'Peter Thiel (parody)',thief:'Somebody on a scooter',sro:'Front desk',part:'Interviewer, YC (parody)'};
 const ROW={r:0,l:1,f:2,b:3};
 let CFG=window.FW_CFG||{};
+const FW_API=(CFG.api?.url||'/api').replace(/\/$/,'');
 async function main(){
-{const q=new URLSearchParams(location.search).get('story');if(q&&CFG.api)CFG={...CFG,api:{...CFG.api,story:q}};const A=CFG.api;
-if(A?.url&&A.key&&A.story){let j=null;try{const r=await fetch(A.url.replace(/\/$/,'')+'/rest/v1/'+(A.stories||'founder_wars_stories')+'?select=data&slug=eq.'+encodeURIComponent(A.story),{headers:{apikey:A.key},signal:AbortSignal.timeout(6000)});if(r.ok)j=await r.json()}catch{}
-if(j?.[0])CFG={...CFG,...j[0].data,api:A,game:A.story};else if(q)throw Error(j?`there is no story called "${q}" in Supabase`:'could not reach Supabase. Reload to try again')}}
+{const q=new URLSearchParams(location.search).get('story'),st=q||CFG.api?.story||CFG.story;
+if(st&&/^[a-z0-9-]{1,40}$/.test(st)){let j=null;try{const r=await fetch(FW_API+'/stories/'+st,{signal:AbortSignal.timeout(8000)});if(r.ok)j=await r.json()}catch{}
+if(j?.[0])CFG={...CFG,...j[0].data,game:st};else if(q)throw Error(j?`there is no game called "${q}"`:'could not reach the game server. Reload to try again')}
+else if(q)throw Error('a game name uses small letters, numbers and dashes')}
 Object.assign(NAME,CFG.people||{});
 const load=s=>new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>x(Error('a picture did not load'));i.src=s});
 const im={};await Promise.all(Object.keys(IMG).map(async k=>{im[k]=await load(IMG[k])}));
@@ -396,9 +398,9 @@ const pitch=L=>new Promise(res=>{L??=[['The problem','Land the line while the ne
   $('now').onclick=()=>{if(!pit)return;const ok=pit.x>=pit.z&&pit.x<=pit.z+pit.w;if(ok)hits++;blip(ok?880:160,.2);toast(ok?'The room leans in':'Someone checked their phone');r++;next()};$('pit').hidden=false;next();$('now').focus({preventScroll:true})});
 function finale(h,raise,text){run++;clear();V.raised+=raise;mode='end';$('hud').hidden=true;$('eh').textContent=h;$('es').textContent=V.type==='vibe'?'17 for 17':usd(V.raised);$('ep').textContent=text;
   $('el').innerHTML=[['Founder',{stan:'Stanford student',lat:'LatAm founder',drop:'Dropout',vibe:'Vibe coder',com:'Community builder'}[V.type]],['Users',V.users.toLocaleString('en-US')],['Cash left',usd(V.cash)],...(V.stk.length?[['Launch Week stickers',V.stk.length+' of 6']]:[]),...V.log].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');$('end').hidden=false;$('again').focus({preventScroll:true});board(Math.round(V.raised),V.type);return'end'}
-async function board(score,founder){const A=CFG.api;if(!A?.url||!A.key)return;const H={apikey:A.key,'Content-Type':'application/json'},u=A.url.replace(/\/$/,'')+'/rest/v1/'+(A.table||'founder_wars_scores'),gm=/^[a-z0-9-]{1,40}$/.test(CFG.game||'')?CFG.game:'main';$('lead').hidden=true;$('sv').disabled=false;$('sv').textContent='Save score';
-  const show=async()=>{try{const r=await fetch(u+'?select=initials,score&game=eq.'+gm+'&order=score.desc&limit=5',{headers:H});if(!r.ok)throw 0;$('lead').hidden=false;$('top').replaceChildren(...(await r.json()).map(x=>{const l=document.createElement('li');l.textContent=`${x.initials} ${usd(x.score)}`;return l}))}catch{$('top').textContent='The scoreboard is offline.'}};show();
-  $('save').onsubmit=async e=>{e.preventDefault();const v=$('ini').value.trim().toUpperCase();if(!/^[A-Z]{3}$/.test(v)){$('sv').textContent='Use 3 letters';return}$('sv').disabled=true;let ok=false;try{ok=(await fetch(u,{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({initials:v,score,founder,game:gm})})).ok}catch{}$('sv').textContent=ok?'Saved':'Try again';$('sv').disabled=ok;show()}}
+async function board(score,founder){const H={'Content-Type':'application/json'},u=FW_API+'/scores',gm=/^[a-z0-9-]{1,40}$/.test(CFG.game||'')?CFG.game:'main';$('lead').hidden=true;$('sv').disabled=false;$('sv').textContent='Save score';
+  const show=async()=>{try{const r=await fetch(u+'/'+gm);if(!r.ok)throw 0;$('lead').hidden=false;$('top').replaceChildren(...(await r.json()).slice(0,5).map(x=>{const l=document.createElement('li');l.textContent=`${x.initials} ${usd(x.score)}`;return l}))}catch{$('top').textContent='The scoreboard is offline.'}};show();
+  $('save').onsubmit=async e=>{e.preventDefault();const v=$('ini').value.trim().toUpperCase();if(!/^[A-Z]{3}$/.test(v)){$('sv').textContent='Use 3 letters';return}$('sv').disabled=true;let ok=false;try{ok=(await fetch(u,{method:'POST',headers:H,body:JSON.stringify({initials:v,score,founder,game:gm})})).ok}catch{}$('sv').textContent=ok?'Saved':'Try again';$('sv').disabled=ok;show()}}
 const log=(a,b)=>V.log.push([a,b]);
 
 /* ---------- the story ---------- */
@@ -541,7 +543,7 @@ const BOSS=CH[9],fx=(e,n=1)=>{if(!e)return;const w=V.win;if(e.cash)V.cash=Math.m
 const GAME={get state(){return V},say,toast,log,reward:fx,end:finale,places:P,scene,
   go(p,t){cut();return goTo(p,t||'Go to '+P[p].n)},
   show(html){return new Promise(res=>{$('dlg').hidden=true;paused=true;const o=document.createElement('div');o.id='ui';o.innerHTML='<form class="p">'+html+'</form>';o.onkeydown=e=>e.stopPropagation();o.firstChild.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));if(e.submitter?.name)v[e.submitter.name]=e.submitter.value;o.remove();paused=false;res(v)};document.body.append(o);o.querySelector('input,button')?.focus({preventScroll:true})})},
-  async db(path,body){const A=CFG.api,r=await fetch(A.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:A.key,'Content-Type':'application/json',...(body?{Prefer:'return=minimal'}:{})},body:body&&JSON.stringify(body)}),t=await r.text();if(!r.ok)throw Error('Supabase: '+t.slice(0,200));return t?JSON.parse(t):null}};
+  async api(path,body){const r=await fetch(FW_API+'/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)}),t=await r.text();if(!r.ok)throw Error('API: '+t.slice(0,200));return t?JSON.parse(t):null}};
 async function steps(l){for(const[k,a,b,c,d,e]of l){
   if(k==='go'){cut();await goTo(a,b||'Go to '+P[a].n)}
   else if(k==='scene')scene(a,b);
